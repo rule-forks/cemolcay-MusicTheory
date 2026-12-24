@@ -8,197 +8,94 @@
 //  https://github.com/cemolcay/MusicTheory
 //
 
-import Foundation
+internal import Pitch
 
-// MARK: - SpellingPreference
-
-/// Controls how a pitch class is converted to a spelled note name when only semitones are known.
-public enum SpellingPreference: Sendable {
-    /// Prefer sharps (C# over Db).
-    case sharps
-    /// Prefer flats (Db over C#).
-    case flats
-    /// Prefer the natural spelling with the fewest accidentals.
-    case natural
-}
-
-// MARK: - NoteName
-
-/// A spelled note name: a letter (A–G) combined with an accidental.
-///
-/// `NoteName` uses **structural equality** — C# and Db are *not* equal.
-/// Use `isEnharmonic(with:)` to compare by sound (pitch class).
 public struct NoteName: Hashable, Codable, Comparable,
-    ExpressibleByStringLiteral, CustomStringConvertible, Sendable {
-
-    // MARK: Stored properties
-
-    /// The letter component (A–G).
+    ExpressibleByStringLiteral, CustomStringConvertible, Sendable
+{
     public let letter: LetterName
 
-    /// The accidental modification.
     public let accidental: Accidental
-
-    // MARK: Initializers
 
     public init(letter: LetterName, accidental: Accidental = .natural) {
         self.letter = letter
         self.accidental = accidental
     }
+}
 
-    // MARK: Computed properties
+extension NoteName {
+    public var pitchClass: Int { value.class.semitones }
 
-    /// Semitone offset from C within one octave (0 = C natural, 11 = B natural), mod 12.
-    public var pitchClass: Int {
-        let raw = (letter.semitonesFromC + accidental.semitones) % 12
-        return raw < 0 ? raw + 12 : raw
-    }
-
-    // MARK: Enharmonic helpers
-
-    /// Returns true if both note names sound the same (same pitch class).
     public func isEnharmonic(with other: NoteName) -> Bool {
-        return pitchClass == other.pitchClass
+        pitchClass == other.pitchClass
     }
 
-    /// The enharmonic spelling with the fewest accidentals.
-    /// Prefers naturals, then flats (e.g., Db over C#).
-    public var simplestEnharmonic: NoteName {
-        let pc = pitchClass
-        // Natural wins if one exists
-        for letter in LetterName.allCases {
-            let candidate = NoteName(letter: letter, accidental: .natural)
-            if candidate.pitchClass == pc { return candidate }
-        }
-        // Otherwise prefer the flat spelling from the chromatic flat scale
-        return NoteName.chromaticWithFlats.first(where: { $0.pitchClass == pc }) ?? self
-    }
+    public var simplestEnharmonic: NoteName { NoteName.chromaticWithFlats[pitchClass] }
 
-    /// All common enharmonic spellings (accidentals in range −2…+2).
     public var enharmonicEquivalents: [NoteName] {
-        let pc = pitchClass
-        var result: [NoteName] = []
-        for letter in LetterName.allCases {
-            for acc in stride(from: -2, through: 2, by: 1) {
-                let candidate = NoteName(letter: letter, accidental: Accidental(semitones: acc))
-                if candidate.pitchClass == pc {
-                    result.append(candidate)
-                }
-            }
+        LetterName.allCases.flatMap { letter in
+            (-2...2).map { NoteName(letter: letter, accidental: Accidental(semitones: $0)) }
         }
-        return result
+        .filter(isEnharmonic(with:))
     }
 
-    // MARK: Chromatic scales
+    public static let chromaticWithSharps: [NoteName] = [.c, .cs, .d, .ds, .e, .f, .fs, .g, .gs, .a, .as_, .b]
+    public static let chromaticWithFlats: [NoteName] = [.c, .db, .d, .eb, .e, .f, .gb, .g, .ab, .a, .bb, .b]
 
-    /// The 12 chromatic note names using sharp spellings.
-    public static let chromaticWithSharps: [NoteName] = [
-        NoteName(letter: .c, accidental: .natural),
-        NoteName(letter: .c, accidental: .sharp),
-        NoteName(letter: .d, accidental: .natural),
-        NoteName(letter: .d, accidental: .sharp),
-        NoteName(letter: .e, accidental: .natural),
-        NoteName(letter: .f, accidental: .natural),
-        NoteName(letter: .f, accidental: .sharp),
-        NoteName(letter: .g, accidental: .natural),
-        NoteName(letter: .g, accidental: .sharp),
-        NoteName(letter: .a, accidental: .natural),
-        NoteName(letter: .a, accidental: .sharp),
-        NoteName(letter: .b, accidental: .natural),
-    ]
-
-    /// The 12 chromatic note names using flat spellings.
-    public static let chromaticWithFlats: [NoteName] = [
-        NoteName(letter: .c, accidental: .natural),
-        NoteName(letter: .d, accidental: .flat),
-        NoteName(letter: .d, accidental: .natural),
-        NoteName(letter: .e, accidental: .flat),
-        NoteName(letter: .e, accidental: .natural),
-        NoteName(letter: .f, accidental: .natural),
-        NoteName(letter: .g, accidental: .flat),
-        NoteName(letter: .g, accidental: .natural),
-        NoteName(letter: .a, accidental: .flat),
-        NoteName(letter: .a, accidental: .natural),
-        NoteName(letter: .b, accidental: .flat),
-        NoteName(letter: .b, accidental: .natural),
-    ]
-
-    /// Returns the 12 chromatic note names using the given spelling preference.
     public static func chromatic(preferring spelling: SpellingPreference) -> [NoteName] {
         switch spelling {
-        case .sharps:  return chromaticWithSharps
-        case .flats:   return chromaticWithFlats
-        case .natural: return chromaticWithFlats  // flats are generally the "natural" default
+        case .sharps: chromaticWithSharps
+        case .flats, .natural: chromaticWithFlats
         }
     }
 
-    // MARK: Convenience constants
-
-    public static let c  = NoteName(letter: .c, accidental: .natural)
+    public static let c = NoteName(letter: .c, accidental: .natural)
     public static let cs = NoteName(letter: .c, accidental: .sharp)
     public static let db = NoteName(letter: .d, accidental: .flat)
-    public static let d  = NoteName(letter: .d, accidental: .natural)
+    public static let d = NoteName(letter: .d, accidental: .natural)
     public static let ds = NoteName(letter: .d, accidental: .sharp)
     public static let eb = NoteName(letter: .e, accidental: .flat)
-    public static let e  = NoteName(letter: .e, accidental: .natural)
-    public static let f  = NoteName(letter: .f, accidental: .natural)
+    public static let e = NoteName(letter: .e, accidental: .natural)
+    public static let f = NoteName(letter: .f, accidental: .natural)
     public static let fs = NoteName(letter: .f, accidental: .sharp)
     public static let gb = NoteName(letter: .g, accidental: .flat)
-    public static let g  = NoteName(letter: .g, accidental: .natural)
+    public static let g = NoteName(letter: .g, accidental: .natural)
     public static let gs = NoteName(letter: .g, accidental: .sharp)
     public static let ab = NoteName(letter: .a, accidental: .flat)
-    public static let a  = NoteName(letter: .a, accidental: .natural)
-    public static let as_ = NoteName(letter: .a, accidental: .sharp)  // `as` is a keyword
+    public static let a = NoteName(letter: .a, accidental: .natural)
+    public static let as_ = NoteName(letter: .a, accidental: .sharp)
     public static let bb = NoteName(letter: .b, accidental: .flat)
-    public static let b  = NoteName(letter: .b, accidental: .natural)
+    public static let b = NoteName(letter: .b, accidental: .natural)
 
-    // MARK: Comparable
-
-    /// Orders by pitch class first, then by letter name (for deterministic sorting).
     public static func < (lhs: NoteName, rhs: NoteName) -> Bool {
-        if lhs.pitchClass != rhs.pitchClass { return lhs.pitchClass < rhs.pitchClass }
-        return lhs.letter < rhs.letter
+        (lhs.pitchClass, lhs.letter) < (rhs.pitchClass, rhs.letter)
     }
-
-    // MARK: ExpressibleByStringLiteral
 
     public typealias StringLiteralType = String
 
-    /// Creates a note name from a string like `"C#"`, `"Bb"`, `"F♯"`, `"A♭"`.
     public init(stringLiteral value: String) {
-        var letter: LetterName = .c
-        var accidental: Accidental = .natural
-        let pattern = "([A-Ga-g])([#♯♭b]*)"
-        let regex = try? NSRegularExpression(pattern: pattern, options: [])
-        if let regex,
-           let match = regex.firstMatch(in: value, options: [], range: NSRange(0..<value.count)),
-           let letterRange = Range(match.range(at: 1), in: value),
-           let accRange = Range(match.range(at: 2), in: value),
-           match.numberOfRanges == 3 {
-            letter = LetterName(stringLiteral: String(value[letterRange]))
-            accidental = Accidental(stringLiteral: String(value[accRange]))
-        }
-        self.letter = letter
-        self.accidental = accidental
+        let groups = value.firstMatch(of: "([A-Ga-g])([#♯♭b]*)") ?? ["c", ""]
+        self.init(
+            letter: LetterName(stringLiteral: groups[0]),
+            accidental: Accidental(stringLiteral: groups[1])
+        )
     }
 
-    // MARK: CustomStringConvertible
+    public var description: String { "\(letter)\(accidental)" }
+}
 
-    public var description: String {
-        return "\(letter)\(accidental)"
+extension NoteName {
+    var value: Pitch::Pitch.Name { Pitch::Pitch.Name(letter.value, alteration: accidental.semitones) }
+
+    func transposed(by interval: Interval) -> NoteName {
+        let letter = letter.advanced(by: interval.degree - 1)
+        var alteration = (pitchClass + interval.semitones) % 12 - letter.semitonesFromC
+        if alteration > 6 { alteration -= 12 }
+        if alteration < -6 { alteration += 12 }
+        return NoteName(letter: letter, accidental: Accidental(semitones: alteration))
     }
 }
 
-// MARK: - Codable
-
-/// The stored form of a note name has the fields of MusicTheory 1.x `Key` and
-/// of 2.x `NoteName`:
-/// `{ "type": <semitones from C>, "letter": <letter index>, "accidental": <Int> }`.
-///
-/// Apps that use MusicTheory 1.x share stored keys with apps that use 2.x
-/// (for example, through a shared App Group). 1.x reads `type` and `accidental`,
-/// and 2.x reads `letter` and `accidental`. Both ignore the other field.
-/// When `letter` is not there (1.x data), 2.x reads `type`.
 extension NoteName {
 
     private enum CodingKeys: String, CodingKey {
@@ -207,25 +104,25 @@ extension NoteName {
         case accidental
     }
 
-    public init(from decoder: Decoder) throws {
+    public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let accidental = try container.decode(Accidental.self, forKey: .accidental)
         if container.contains(.letter) {
-            // MusicTheory 2.x form.
             self.init(letter: try container.decode(LetterName.self, forKey: .letter), accidental: accidental)
             return
         }
-        // MusicTheory 1.x `Key` form: `type` is the semitones from C of the letter.
         let type = try container.decode(Int.self, forKey: .type)
         guard let letter = LetterName.allCases.first(where: { $0.semitonesFromC == type }) else {
             throw DecodingError.dataCorruptedError(
-                forKey: .type, in: container,
-                debugDescription: "\(type) is not the semitones from C of a letter.")
+                forKey: .type,
+                in: container,
+                debugDescription: "\(type) is not the semitones from C of a letter."
+            )
         }
         self.init(letter: letter, accidental: accidental)
     }
 
-    public func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(letter, forKey: .letter)
         try container.encode(letter.semitonesFromC, forKey: .type)
