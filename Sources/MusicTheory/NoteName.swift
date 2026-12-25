@@ -33,10 +33,16 @@ extension NoteName {
     public var simplestEnharmonic: NoteName { NoteName.chromaticWithFlats[pitchClass] }
 
     public var enharmonicEquivalents: [NoteName] {
-        LetterName.allCases.flatMap { letter in
-            (-2...2).map { NoteName(letter: letter, accidental: Accidental(semitones: $0)) }
+        var equivalents: [NoteName] = []
+        for letter in LetterName.allCases {
+            for semitones in -2...2 {
+                let candidate = NoteName(letter: letter, accidental: Accidental(semitones: semitones))
+                if isEnharmonic(with: candidate) {
+                    equivalents.append(candidate)
+                }
+            }
         }
-        .filter(isEnharmonic(with:))
+        return equivalents
     }
 
     public static let chromaticWithSharps: [NoteName] = [.c, .cs, .d, .ds, .e, .f, .fs, .g, .gs, .a, .as_, .b]

@@ -58,6 +58,7 @@ extension Pitch {
         self.init(midiNote: rawValue)
     }
 
+    @inline(__always)
     public var midiNoteNumber: Int { value.pitch.semitones + 12 }
 
     public func frequency(a4: Double = 440.0) -> Double {
@@ -110,6 +111,7 @@ extension Pitch {
         lhs.noteName == rhs.noteName && lhs.octave == rhs.octave
     }
 
+    @inline(__always)
     public static func < (lhs: Pitch, rhs: Pitch) -> Bool {
         lhs.midiNoteNumber < rhs.midiNoteNumber
     }
@@ -125,5 +127,6 @@ extension Pitch {
         )
     }
 
+    @inline(__always)
     var value: Pitch::Pitch.Written { Pitch::Pitch.Written(noteName.value, octave: octave) }
 }

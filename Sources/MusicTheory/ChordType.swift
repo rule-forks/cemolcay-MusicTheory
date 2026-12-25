@@ -25,16 +25,17 @@ public struct ChordType: Hashable, Codable, CustomStringConvertible, Sendable {
 
 extension ChordType {
     public static func from(intervals: [Interval]) -> Result<ChordType, ChordRecognitionError> {
-        var placed: [Int: ChordComponent] = [:]
+        var placed = Set<ChordComponent>()
         for interval in intervals where interval != .P1 {
             guard let component = ChordComponent(interval: interval) else {
                 return .failure(.unrecognizedInterval(interval))
             }
-            if let other = placed.updateValue(component, forKey: interval.degree), other != component {
+            for other in placed where other != component && other.interval.degree == interval.degree {
                 return .failure(.conflictingComponents(other, component))
             }
+            placed.insert(component)
         }
-        guard let type = ChordType(components: Set(placed.values)) else {
+        guard let type = ChordType(components: placed) else {
             return .failure(.noThirdOrSuspension)
         }
         return .success(type)

@@ -79,5 +79,15 @@ extension LetterName {
         }
     }
 
-    var value: Pitch::Pitch.Letter { Pitch::Pitch.Letter.allCases[rawValue] }
+    var value: Pitch::Pitch.Letter {
+        switch self {
+        case .c: .c
+        case .d: .d
+        case .e: .e
+        case .f: .f
+        case .g: .g
+        case .a: .a
+        case .b: .b
+        }
+    }
 }
