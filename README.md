@@ -45,9 +45,13 @@ This works for a dependency that writes `.product(name: "MusicTheory", package: 
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. There is no CocoaPods specification and no Xcode project: use the Swift package.
 
-The original's tests do not compile on Linux, because `XCTestManifests.swift` names a list `allTests` that does not exist. The copy in this repository gives an empty list there, which leaves every test and every expectation as it is: SwiftPM finds the tests itself.
+The API and what the tests expect are the original's. One file of the original's tests does not compile on Linux, in the original as here.
 
 No rule.codes package depends on this one.
+
+## What differs from cemolcay/MusicTheory
+
+- compile `Tests/MusicTheoryTests/XCTestManifests.swift` on Linux: it names a list `allTests` that does not exist. The copy in this repository gives an empty list there, which leaves every test and every expectation as it is: SwiftPM finds the tests itself.
 
 ## License
 
