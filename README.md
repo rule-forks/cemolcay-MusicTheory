@@ -49,6 +49,8 @@ The API and what the tests expect are the original's. One file of the original's
 
 No rule.codes package depends on this one.
 
+`rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`: transposing, intervals between pitches, inversions, the notes of scales and chords, chord symbols and names, frequencies, durations and stored forms. It finds no difference there.
+
 ## What differs from cemolcay/MusicTheory
 
 - compile `Tests/MusicTheoryTests/XCTestManifests.swift` on Linux: it names a list `allTests` that does not exist. The copy in this repository gives an empty list there, which leaves every test and every expectation as it is: SwiftPM finds the tests itself.
