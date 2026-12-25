@@ -62,13 +62,30 @@ extension ChordComponent {
     }
 
     public init?(interval: Interval) {
-        for component in ChordComponent.allCases {
-            if component.interval == interval {
-                self = component
-                return
-            }
+        switch (interval.degree, interval.quality) {
+        case (2, .minor): self = .minorSecond
+        case (2, .major): self = .majorSecond
+        case (3, .minor): self = .minorThird
+        case (3, .major): self = .majorThird
+        case (4, .perfect): self = .perfectFourth
+        case (5, .diminished): self = .diminishedFifth
+        case (5, .perfect): self = .perfectFifth
+        case (5, .augmented): self = .augmentedFifth
+        case (6, .major): self = .majorSixth
+        case (7, .diminished): self = .diminishedSeventh
+        case (7, .minor): self = .minorSeventh
+        case (7, .major): self = .majorSeventh
+        case (9, .minor): self = .flatNinth
+        case (9, .major): self = .ninth
+        case (9, .augmented): self = .sharpNinth
+        case (11, .diminished): self = .flatEleventh
+        case (11, .perfect): self = .eleventh
+        case (11, .augmented): self = .sharpEleventh
+        case (13, .minor): self = .flatThirteenth
+        case (13, .major): self = .thirteenth
+        case (13, .augmented): self = .sharpThirteenth
+        default: return nil
         }
-        return nil
     }
 
     public static func < (lhs: ChordComponent, rhs: ChordComponent) -> Bool {
