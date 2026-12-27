@@ -97,14 +97,19 @@ extension Pitch {
     public typealias StringLiteralType = String
 
     public init(stringLiteral value: String) {
-        let groups = value.firstMatch(of: "([A-Ga-g])([#♯♭b]*)(-?)(\\d+)") ?? ["c", "", "", "0"]
-        self.init(
-            noteName: NoteName(
-                letter: LetterName(stringLiteral: groups[0]),
-                accidental: Accidental(stringLiteral: groups[1])
-            ),
-            octave: (Int(groups[3]) ?? 0) * (groups[2] == "-" ? -1 : 1)
-        )
+        let parsed: Pitch? = value.firstMatch(of: "([A-Ga-g])([#♯♭b]*)(-?)(\\d+)") { group in
+            guard let letter = group(1), let accidental = group(2), let sign = group(3), let number = group(4) else {
+                return nil
+            }
+            return Pitch(
+                noteName: NoteName(
+                    letter: LetterName(stringLiteral: String(letter)),
+                    accidental: Accidental(stringLiteral: String(accidental))
+                ),
+                octave: (Int(number) ?? 0) * (sign == "-" ? -1 : 1)
+            )
+        }
+        self = parsed ?? Pitch(noteName: NoteName(letter: .c), octave: 0)
     }
 
     public static func == (lhs: Pitch, rhs: Pitch) -> Bool {

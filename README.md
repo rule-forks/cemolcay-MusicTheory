@@ -1,4 +1,4 @@
-# cemolcay-musictheory
+# cemolcay-MusicTheory
 
 Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 

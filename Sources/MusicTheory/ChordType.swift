@@ -41,7 +41,14 @@ extension ChordType {
         return .success(type)
     }
 
-    public var intervals: [Interval] { [.P1] + components.sorted().map(\.interval) }
+    public var intervals: [Interval] {
+        let components = components.sorted()
+        var intervals: [Interval] = []
+        intervals.reserveCapacity(components.count + 1)
+        intervals.append(.P1)
+        for component in components { intervals.append(component.interval) }
+        return intervals
+    }
 
     public var isTriad: Bool { !hasSeventh && !isExtended }
 

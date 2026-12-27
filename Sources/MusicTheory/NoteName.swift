@@ -80,11 +80,14 @@ extension NoteName {
     public typealias StringLiteralType = String
 
     public init(stringLiteral value: String) {
-        let groups = value.firstMatch(of: "([A-Ga-g])([#♯♭b]*)") ?? ["c", ""]
-        self.init(
-            letter: LetterName(stringLiteral: groups[0]),
-            accidental: Accidental(stringLiteral: groups[1])
-        )
+        let parsed: NoteName? = value.firstMatch(of: "([A-Ga-g])([#♯♭b]*)") { group in
+            guard let letter = group(1), let accidental = group(2) else { return nil }
+            return NoteName(
+                letter: LetterName(stringLiteral: String(letter)),
+                accidental: Accidental(stringLiteral: String(accidental))
+            )
+        }
+        self = parsed ?? NoteName(letter: .c)
     }
 
     public var description: String { "\(letter)\(accidental)" }
