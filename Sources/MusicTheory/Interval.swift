@@ -20,12 +20,12 @@ public struct Interval: Codable, Hashable, Comparable, CustomStringConvertible, 
 }
 
 extension Interval {
-    public var semitones: Int { value.semitones }
+    public var semitones: Int { Int(value.semitones) }
 
     public init?(quality: Quality, degree: Int) {
         guard degree >= 1 else { return nil }
         do throws(Pitch::Pitch.Interval.Error) {
-            value = try Pitch::Pitch.Interval(quality.value, degree)
+            value = try Pitch::Pitch.Interval(quality.value, Integer(degree))
         } catch {
             return nil
         }
@@ -148,7 +148,7 @@ extension Interval {
         guard let quality = Quality(value.quality) else { return nil }
         self.value = value
         self.quality = quality
-        self.degree = value.number
+        self.degree = Int(value.number)
     }
 }
 

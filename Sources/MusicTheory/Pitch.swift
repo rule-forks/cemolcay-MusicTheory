@@ -46,7 +46,7 @@ public struct Pitch: RawRepresentable, Codable, Hashable, Comparable,
 
 extension Pitch {
     public init(midiNote: Int, spelling: SpellingPreference = .sharps) {
-        noteName = NoteName.chromatic(preferring: spelling)[Pitch::Pitch.Class(midiNote).semitones]
+        noteName = NoteName.chromatic(preferring: spelling)[Pitch::Pitch.Class(Integer(midiNote)).semitones]
         octave = midiNote / 12 - 1
     }
 
@@ -59,7 +59,7 @@ extension Pitch {
     }
 
     @inline(__always)
-    public var midiNoteNumber: Int { value.pitch.semitones + 12 }
+    public var midiNoteNumber: Int { Int(value.pitch.semitones + 12) }
 
     public func frequency(a4: Double = 440.0) -> Double {
         a4 * pow(2.0, Double(midiNoteNumber - 69) / 12.0)
@@ -76,7 +76,7 @@ extension Pitch {
     public func interval(to other: Pitch) -> Interval {
         let (bottom, top) = self < other ? (self, other) : (other, self)
         let interval = bottom.value.interval(to: top.value)
-        let measured = interval.number > 0 ? Interval(interval) : Interval(semitones: interval.semitones, degree: 1)
+        let measured = interval.number > 0 ? Interval(interval) : Interval(semitones: Int(interval.semitones), degree: 1)
         return measured ?? .P1
     }
 
@@ -127,11 +127,11 @@ extension Pitch {
 extension Pitch {
     init(_ value: Pitch::Pitch.Written) {
         self.init(
-            noteName: NoteName(letter: LetterName(value.name.letter), accidental: Accidental(semitones: value.name.alteration)),
-            octave: value.octave
+            noteName: NoteName(letter: LetterName(value.name.letter), accidental: Accidental(semitones: Int(value.name.alteration))),
+            octave: Int(value.octave)
         )
     }
 
     @inline(__always)
-    var value: Pitch::Pitch.Written { Pitch::Pitch.Written(noteName.value, octave: octave) }
+    var value: Pitch::Pitch.Written { Pitch::Pitch.Written(noteName.value, octave: Integer(octave)) }
 }

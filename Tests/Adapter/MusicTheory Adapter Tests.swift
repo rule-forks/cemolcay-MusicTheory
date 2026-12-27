@@ -105,4 +105,11 @@ import Testing
     @Test func `the multipliers are the nearest numbers to the exact fractions`() {
         #expect(NoteModifier.allCases.map(\.multiplier) == [1, 1.5, 1.75, 2.0 / 3.0, 4.0 / 5.0, 4.0 / 7.0])
     }
+
+    @Test func `a note number past the range of Int stops the program, as the original does`() async {
+        #expect(Pitch(noteName: .init(letter: .c), octave: Int.max / 12 - 1).midiNoteNumber == Int.max / 12 * 12)
+        await #expect(processExitsWith: .failure) {
+            _ = Pitch(noteName: .init(letter: .c), octave: Int.max / 12).midiNoteNumber
+        }
+    }
 }

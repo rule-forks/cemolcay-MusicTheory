@@ -94,7 +94,7 @@ extension NoteName {
 }
 
 extension NoteName {
-    var value: Pitch::Pitch.Name { Pitch::Pitch.Name(letter.value, alteration: accidental.semitones) }
+    var value: Pitch::Pitch.Name { Pitch::Pitch.Name(letter.value, alteration: Integer(accidental.semitones)) }
 
     func transposed(by interval: Interval) -> NoteName {
         let letter = letter.advanced(by: interval.degree - 1)

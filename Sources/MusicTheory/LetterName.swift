@@ -26,13 +26,13 @@ extension LetterName {
     public var semitonesFromC: Int { value.class.semitones }
 
     public func advanced(by steps: Int) -> LetterName {
-        LetterName(value.transposed(by: steps))
+        LetterName(value.transposed(by: Integer(steps)))
     }
 
     public func diatonicDistance(to other: LetterName) -> Int {
         let below = Pitch::Pitch.Written(Pitch::Pitch.Name(value), octave: 0)
         let above = Pitch::Pitch.Written(Pitch::Pitch.Name(other.value), octave: other < self ? 1 : 0)
-        return below.interval(to: above).number - 1
+        return Int(below.interval(to: above).number) - 1
     }
 
     public static func < (lhs: LetterName, rhs: LetterName) -> Bool {
