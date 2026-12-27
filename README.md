@@ -47,15 +47,11 @@ On Apple platforms a mirror helps only where the package that takes the original
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. There is no CocoaPods specification and no Xcode project: use the Swift package.
 
-The API and what the tests expect are the original's. One file of the original's tests does not compile on Linux, in the original as here.
+The API and what the tests expect are the original's. One file of the original's tests, `Tests/MusicTheoryTests/XCTestManifests.swift`, does not compile on Linux, in the original as here: it names a list `allTests` that does not exist. The copy in this repository gives an empty list there, which leaves every test and every expectation as it is: SwiftPM finds the tests itself.
 
 No rule.codes package depends on this one.
 
 `rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`: transposing, intervals between pitches, inversions, the notes of scales and chords, chord symbols and names, frequencies, durations and stored forms. It finds no difference there.
-
-## What differs from cemolcay/MusicTheory
-
-- compile `Tests/MusicTheoryTests/XCTestManifests.swift` on Linux: it names a list `allTests` that does not exist. The copy in this repository gives an empty list there, which leaves every test and every expectation as it is: SwiftPM finds the tests itself.
 
 ## License
 
