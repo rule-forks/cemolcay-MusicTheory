@@ -1,8 +1,8 @@
 # cemolcay-MusicTheory
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [cemolcay/MusicTheory](https://github.com/cemolcay/MusicTheory) 2.0.2: its API over rule.codes' packages. Not affiliated with cemolcay.
 
-A fork of `cemolcay/MusicTheory`. Not affiliated with `cemolcay`.
+The original is the work of cemolcay, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of Cem Olcay's [MusicTheory](https://github.com/cemolcay/MusicTheory) 2.0.2, over rule.codes.
 
@@ -53,6 +53,11 @@ No rule.codes package depends on this one.
 
 `rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`: transposing, intervals between pitches, inversions, the notes of scales and chords, chord symbols and names, frequencies, durations and stored forms. It finds no difference there.
 
+## Notice
+
+The names, the tests and the code marked above as the original's are Cem Olcay's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Cem Olcay's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
