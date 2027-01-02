@@ -164,7 +164,7 @@ extension ChordType {
     public static let minor7 = ChordType(.seventh(.minor))
     public static let minorMajor7 = ChordType(unchecked: [.minorThird, .perfectFifth, .majorSeventh])
     public static let diminished7 = ChordType(.seventh(.diminished))
-    public static let halfDiminished7 = ChordType(.seventh(.half))
+    public static let halfDiminished7 = ChordType(.seventh(.halfDiminished))
     public static let augmented7 = ChordType(unchecked: [.majorThird, .augmentedFifth, .minorSeventh])
     public static let augmentedMajor7 = ChordType(unchecked: [.majorThird, .augmentedFifth, .majorSeventh])
     public static let dominant9 = ChordType(unchecked: [.majorThird, .perfectFifth, .minorSeventh, .ninth])

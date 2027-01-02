@@ -51,26 +51,26 @@ extension Interval.Quality {
 extension Interval.Quality {
     init?(_ value: Pitch::Pitch.Interval.Quality) {
         switch value {
-        case .diminished(2): self = .doublyDiminished
-        case .diminished(1): self = .diminished
+        case .diminished(.twice): self = .doublyDiminished
+        case .diminished(.once): self = .diminished
         case .minor: self = .minor
         case .perfect: self = .perfect
         case .major: self = .major
-        case .augmented(1): self = .augmented
-        case .augmented(2): self = .doublyAugmented
+        case .augmented(.once): self = .augmented
+        case .augmented(.twice): self = .doublyAugmented
         case .diminished, .augmented: return nil
         }
     }
 
     var value: Pitch::Pitch.Interval.Quality {
         switch self {
-        case .doublyDiminished: .diminished(2)
-        case .diminished: .diminished(1)
+        case .doublyDiminished: .diminished(.twice)
+        case .diminished: .diminished(.once)
         case .minor: .minor
         case .perfect: .perfect
         case .major: .major
-        case .augmented: .augmented(1)
-        case .doublyAugmented: .augmented(2)
+        case .augmented: .augmented(.once)
+        case .doublyAugmented: .augmented(.twice)
         }
     }
 }

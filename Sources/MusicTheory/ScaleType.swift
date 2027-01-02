@@ -64,12 +64,12 @@ extension ScaleType {
 
 extension ScaleType {
 
-    public static let major = ScaleType(.ionian, description: "Major")
+    public static let major = ScaleType(.major, description: "Major")
     public static let dorian = ScaleType(.dorian, description: "Dorian")
     public static let phrygian = ScaleType(.phrygian, description: "Phrygian")
     public static let lydian = ScaleType(.lydian, description: "Lydian")
     public static let mixolydian = ScaleType(.mixolydian, description: "Mixolydian")
-    public static let minor = ScaleType(.aeolian, description: "Minor")
+    public static let minor = ScaleType(.minor(.natural), description: "Minor")
     public static let locrian = ScaleType(.locrian, description: "Locrian")
 
     public static let harmonicMinor = ScaleType(.minor(.harmonic), description: "Harmonic Minor")
